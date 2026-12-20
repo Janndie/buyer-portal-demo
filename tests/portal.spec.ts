@@ -49,6 +49,13 @@ test('buyer dialog supports keyboard and restores focus', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'Реквизиты покупателя' })
   await expect(dialog).toBeVisible()
   await expect(dialog.getByText('ИНН', { exact: true })).toBeVisible()
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (value: string) => { document.body.dataset.copied = value } },
+    })
+  })
+  await dialog.getByRole('button', { name: 'Скопировать ИНН' }).click()
+  await expect(page.locator('body')).toHaveAttribute('data-copied', '0000000000')
   await page.keyboard.press('Tab')
   await expect(dialog).toBeVisible()
   await page.keyboard.press('Escape')
@@ -66,6 +73,7 @@ test('invoice preserves original PDF bytes', async ({ page }) => {
   await link.click()
   const download = await downloadPromise
   expect(await download.failure()).toBeNull()
+  expect(await readFile(await download.path())).toEqual(await readFile('public/materials/invoice-demo.pdf'))
 })
 
 for (const width of [360, 390, 768, 1024, 1440, 1920]) {
@@ -75,6 +83,12 @@ for (const width of [360, 390, 768, 1024, 1440, 1920]) {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    const pending = page.locator('.pending:visible')
+    await expect(pending).toContainText('Стоимость и срок отгрузки уточняются')
+    await expect(pending).not.toContainText('₽')
+    expect(await page.locator('td:visible').evaluateAll(cells =>
+      cells.every(cell => cell.scrollWidth <= cell.clientWidth)
+    )).toBe(true)
     await page.screenshot({ path: 'screenshots/' + width + '.png', fullPage: true })
   })
 }
