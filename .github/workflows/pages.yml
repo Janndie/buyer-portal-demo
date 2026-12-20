@@ -25,7 +25,34 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
-      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - run: npm run e2e:backend
+      - name: Verify live Supabase data and build
+        env:
+          # Public frontend values; no service_role or secret key.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://uomsmywassgopfrkpzaa.supabase.co' }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_PA9qaPacZyFS1OOmQiizUw_eMBmjB_d' }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import { readFile } from 'node:fs/promises'
+          const url = process.env.VITE_SUPABASE_URL
+          const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY
+          assert(key.startsWith('sb_publishable_'), 'Expected a publishable key')
+          const response = await fetch(url + '/rest/v1/rpc/get_demo_order', {
+            method: 'POST',
+            headers: { apikey: key, 'Content-Type': 'application/json' },
+            body: JSON.stringify({p_number:'853933'}),
+            signal: AbortSignal.timeout(15000)
+          })
+          assert(response.ok, 'Supabase returned HTTP ' + response.status)
+          const data = await response.json()
+          const expected = JSON.parse(await readFile('public/materials/order.json','utf8'))
+          assert.deepEqual(data, expected, 'Cloud seed must match original training order')
+          console.log('Live Supabase RPC verified: 9/10 items, 131786.00 RUB')
+          JS
+          npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

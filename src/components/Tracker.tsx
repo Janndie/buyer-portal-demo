@@ -6,6 +6,7 @@ const stages = ['Заявка получена', 'Подбор начат', 'Ч�
 const guidance = {
   received: 'Проверьте список и количество товаров. Подбор начнётся автоматически.',
   matching: 'Дождитесь предложения. Пока от вас ничего не требуется.',
+  current: 'Проверьте предложение и счёт, если он доступен. Дополнительных действий пока не требуется.',
   partial: 'Можете сверить товары со своей заявкой. Подбор продолжится без вашего участия.',
 }
 
@@ -41,7 +42,7 @@ export function Tracker({ view, scenario }: { view: View; scenario: Scenario }) 
             </strong>
           </div>
           <progress aria-label="Подобрано" value={matched} max={items.length} />
-          <small>{rest === 1 ? '1 позиция ожидает' : rest + ' позиций ожидают'} подбора</small>
+          <small>{rest === 0 ? 'Все позиции подобраны' : (rest === 1 ? '1 позиция ожидает' : rest + ' позиций ожидают') + ' подбора'}</small>
         </div>
         <div className="advice">
           <Info size={18} />

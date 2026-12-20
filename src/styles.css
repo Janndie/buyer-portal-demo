@@ -816,3 +816,6 @@ dd {
     display: none;
   }
 }
+
+.source-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 9px; color: var(--muted); font-size: 13px; }
+.source-row button { display: inline-flex; gap: 5px; align-items: center; color: var(--blue); font-weight: 550; min-height: 28px; }

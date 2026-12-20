@@ -6,6 +6,7 @@ const limits: Record<Scenario, number> = {
   received: 0,
   matching: 4,
   partial: Infinity,
+  current: Infinity,
 }
 
 export function getScenario(order: Order, scenario: Scenario) {
@@ -29,8 +30,8 @@ export function getScenario(order: Order, scenario: Scenario) {
     items,
     matched,
     totalKopecks: calculateTotal(items),
-    step: steps[scenario],
-    invoice: scenario === 'partial' ? order.invoice : null,
+    step: scenario === 'current' ? (matched === 0 ? 0 : matched === items.length ? 3 : 2) : steps[scenario],
+    invoice: (scenario === 'partial' || scenario === 'current') ? order.invoice : null,
     paymentStatus: order.paymentStatus,
   }
 }

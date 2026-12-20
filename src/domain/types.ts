@@ -12,7 +12,7 @@ interface Offer {
   supplierSku?: string | null
   unitPriceKopecks: number
   lineTotalKopecks: number
-  shippingEta: string
+  shippingEta: string | null
 }
 
 export type Item = RequestedItem &
@@ -40,7 +40,7 @@ export interface Order {
     url: string
     isTraining: boolean
     note: string
-  }
+  } | null
   items: Item[]
   processingNote: string
 }
