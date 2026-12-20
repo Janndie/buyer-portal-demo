@@ -8,3 +8,5 @@ playwright-report/
 invoice-check.png
 screenshots/
 *.zip
+
+!.env.example

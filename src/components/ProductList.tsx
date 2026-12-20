@@ -24,7 +24,7 @@ export function ProductList({ items }: { items: Item[] }) {
                 </span>
                 <strong>Сумма {formatMoney(item.lineTotalKopecks)}</strong>
               </div>
-              <p>Отгрузка через {item.shippingEta}</p>
+              <p>{item.shippingEta ? 'Отгрузка через ' + item.shippingEta : 'Срок отгрузки уточняется'}</p>
             </>
           ) : (
             <p>Стоимость и срок отгрузки уточняются</p>

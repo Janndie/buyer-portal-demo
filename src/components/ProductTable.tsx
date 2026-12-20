@@ -40,7 +40,7 @@ export function ProductTable({ items }: { items: Item[] }) {
                 <td>
                   <strong>{formatMoney(item.lineTotalKopecks)}</strong>
                 </td>
-                <td>{item.shippingEta}</td>
+                <td>{item.shippingEta ?? 'Уточняется'}</td>
               </>
             ) : (
               <td colSpan={3}>Стоимость и срок отгрузки уточняются</td>
